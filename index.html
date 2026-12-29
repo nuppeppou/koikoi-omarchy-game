@@ -230,7 +230,8 @@
 <!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
      three.min.js beside the games, since a page opened from a file can load a
      script next to it but not a module. -->
-<script src="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.min.js"></script>
+<script src="../three.min.js"></script>
+<script src="card_svgs.js"></script>
 </head>
 <body>
 <div id="hud">
@@ -361,6 +362,7 @@
     <tr><td class="key">倍付ルール</td><td>7文以上は2倍・相手のこいこい中は2倍</td></tr>
   </table>
   <p class="dim">いずれかのキーで閉じる</p>
+  <p class="dim" style="font-size:11px; margin-top:8px;">札絵柄: Wikimedia Commons (Louie Mantia, すけじょ, Spenĉjo) / CC BY-SA 4.0</p>
 </div></div>
 
 <script type="module">
@@ -1521,13 +1523,27 @@ function drawCardArt(ctx, card) {
 }
 
 function makeCardFrontTexture(card) {
+  const w = 512, h = 832;
   const cv = document.createElement('canvas');
-  cv.width = CW; cv.height = CH;
+  cv.width = w; cv.height = h;
   const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.scale(w / CW, h / CH);
   drawCardArt(ctx, card);
+  ctx.restore();
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
+  if (window.CARD_SVGS && window.CARD_SVGS[card.id]) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.fillStyle = '#1a1816';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      tex.needsUpdate = true;
+    };
+    img.src = window.CARD_SVGS[card.id];
+  }
   return tex;
 }
 
